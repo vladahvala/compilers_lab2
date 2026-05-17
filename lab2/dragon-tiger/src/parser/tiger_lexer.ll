@@ -84,8 +84,23 @@ break    return yy::tiger_parser::make_BREAK(loc);
 function return yy::tiger_parser::make_FUNCTION(loc);
 var      return yy::tiger_parser::make_VAR(loc);
 
- /* Identifiers */
-{id}       return yy::tiger_parser::make_ID(Symbol(yytext), loc);
+[0-9]+ {
+    std::string s(yytext);
+
+    if (s.size() > 1 && s[0] == '0')
+        utils::error(loc, "leading zero in integer");
+
+    long val = strtol(yytext, nullptr, 10);
+
+    if (val > TIGER_INT_MAX)
+        utils::error(loc, "integer overflow");
+
+    return yy::tiger_parser::make_INT((int)val, loc);
+}
+
+{id} {
+    return yy::tiger_parser::make_ID(Symbol(yytext), loc);
+}
 
  /* Strings */
 \" {BEGIN(STRING); string_buffer.clear();}

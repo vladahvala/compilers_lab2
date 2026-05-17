@@ -81,6 +81,7 @@ using utils::nl;
 
 %token <Symbol> ID "id"
 %token <Symbol> STRING "string"
+%token <int> INT "integer"
 
 // Declare the nonterminals types
 
@@ -89,7 +90,7 @@ using utils::nl;
 %type <std::vector<VarDecl *>> params nonemptyparams;
 %type <Decl *> decl funcDecl varDecl;
 %type <std::vector<Decl *>> decls;
-%type <Expr *> expr stringExpr seqExpr callExpr opExpr negExpr
+%type <Expr *> expr stringExpr seqExpr callExpr opExpr negExpr intExpr
             assignExpr whileExpr forExpr breakExpr letExpr var;
 
 %type <std::vector<Expr *>> exprs nonemptyexprs;
@@ -118,6 +119,7 @@ decl: varDecl { $$ = $1; }
 ;
 
 expr: stringExpr { $$ = $1; }
+   | intExpr { $$ = $1; }
    | seqExpr { $$ = $1; }
    | var { $$ = $1; }
    | callExpr { $$ = $1; }
@@ -146,6 +148,13 @@ stringExpr: STRING
 
 var : ID
   { $$ = new Identifier(@1, $1); }
+;
+
+intExpr:
+    INT
+    {
+        $$ = new IntegerLiteral(@1, $1);
+    }
 ;
 
 callExpr: ID LPAREN arguments RPAREN
