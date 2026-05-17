@@ -100,13 +100,20 @@ using utils::nl;
 
 %type <boost::optional<Symbol>> typeannotation;
 
-%%
+
 
 // Declare precedence rules
 
 %nonassoc FUNCTION VAR TYPE DO OF ASSIGN;
-%left UMINUS;
 
+%left OR
+%left AND
+%nonassoc EQ NEQ LT LE GT GE
+%left PLUS MINUS
+%left TIMES DIVIDE
+%left UMINUS
+
+%%
 // Declare grammar rules and production actions
 
 %start program;
