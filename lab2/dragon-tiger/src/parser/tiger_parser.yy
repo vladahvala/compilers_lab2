@@ -92,7 +92,7 @@ using utils::nl;
 %type <std::vector<Decl *>> decls;
 %type <Expr *> expr stringExpr seqExpr callExpr opExpr negExpr intExpr
             assignExpr whileExpr forExpr breakExpr letExpr var;
-
+%type <Expr *> ifThenExpr ifThenElseExpr;
 %type <std::vector<Expr *>> exprs nonemptyexprs;
 %type <std::vector<Expr *>> arguments nonemptyarguments;
 
@@ -113,12 +113,31 @@ using utils::nl;
 %left TIMES DIVIDE
 %left UMINUS
 
+%nonassoc IFX
+%nonassoc ELSE
+
 %%
+
 // Declare grammar rules and production actions
 
 %start program;
 
 program: expr { driver.result_ast = $1; }
+;
+
+ifThenExpr:
+    IF expr THEN expr %prec IFX
+    {
+        $$ = new IfThenElse(@1, $2, $4,
+            new Sequence(nl, std::vector<Expr *>{}));
+    }
+;
+
+ifThenElseExpr:
+    IF expr THEN expr ELSE expr
+    {
+        $$ = new IfThenElse(@1, $2, $4, $6);
+    }
 ;
 
 decl: varDecl { $$ = $1; }
@@ -137,6 +156,8 @@ expr: stringExpr { $$ = $1; }
    | forExpr { $$ = $1; }
    | breakExpr { $$ = $1; }
    | letExpr { $$ = $1; }
+   | ifThenExpr { $$ = $1; }
+   | ifThenElseExpr { $$ = $1; }
 ;
 
 varDecl: VAR ID typeannotation ASSIGN expr
